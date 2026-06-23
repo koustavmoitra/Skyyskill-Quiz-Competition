@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS Quiz</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --ground:#0D1B2E;
+  --surface:#152334;
+  --s2:#1B2D47;
+  --s3:#21364F;
+  --text:#DCE8FF;
+  --dim:#7A90B5;
+  --faint:#1E3050;
+  --accent:#38BDF8;
+  --aglow:rgba(56,189,248,.13);
+  --correct:#2DD4BF;
+  --cbg:rgba(45,212,191,.11);
+  --wrong:#F87171;
+  --wbg:rgba(248,113,113,.11);
+  --border:rgba(56,189,248,.12);
+  --r:12px;
+  --rl:18px;
+  --f:system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;
+  --fm:'Consolas','Monaco','Lucida Console','Courier New',monospace;
+}
+
+html,body{height:100%}
+
+body{
+  background:var(--ground);
+  color:var(--text);
+  font-family:var(--f);
+  line-height:1.6;
+  min-height:100vh;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  padding:2rem 1.25rem;
+}
+
+.screen{width:100%;max-width:660px}
+.screen.hidden{display:none!important}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-7px)}
+  40%{transform:translateX(6px)}
+  60%{transform:translateX(-4px)}
+  80%{transform:translateX(3px)}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+/* ── START SCREEN ─────────────────────────────── */
+#s0{animation:fadeUp .35s ease both}
+
+.s-logo{display:flex;align-items:center;gap:.875rem;margin-bottom:2.25rem}
+
+.s-mark{
+  width:52px;height:52px;
+  background:var(--accent);border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--fm);font-size:1.15rem;font-weight:700;
+  color:var(--ground);letter-spacing:-.05em;flex-shrink:0
+}
+
+.s-title{font-size:1.65rem;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.s-sub{color:var(--dim);font-size:.85rem;margin-top:.25rem}
+
+.s-stats{display:flex;gap:2.25rem;margin-bottom:2.5rem}
+.stat{display:flex;flex-direction:column;gap:.2rem}
+.stat-val{
+  font-family:var(--fm);font-size:2.4rem;font-weight:800;
+  color:var(--accent);line-height:1;letter-spacing:-.05em
+}
+.stat-lbl{
+  font-size:.7rem;color:var(--dim);
+  text-transform:uppercase;letter-spacing:.09em
+}
+
+.s-subjects{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:2.75rem}
+
+.subj-pill{
+  padding:.25rem .72rem;border-radius:999px;
+  font-size:.73rem;font-weight:600;letter-spacing:.01em;
+  border:1px solid transparent
+}
+
+.btn-start{
+  display:inline-flex;align-items:center;gap:.5rem;
+  padding:.95rem 2.1rem;background:var(--accent);color:var(--ground);
+  border:none;border-radius:var(--r);font-size:1rem;font-weight:700;
+  cursor:pointer;font-family:var(--f);letter-spacing:-.01em;
+  transition:opacity .18s,transform .18s
+}
+.btn-start:hover{opacity:.86;transform:translateY(-2px)}
+.btn-start:active{opacity:1;transform:none}
+.btn-start:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* ── QUIZ SCREEN ──────────────────────────────── */
+#s1{animation:fadeUp .3s ease both}
+
+.q-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:1rem
+}
+
+.q-score{display:flex;align-items:center;gap:.5rem}
+.q-score-lbl{font-size:.7rem;color:var(--dim);text-transform:uppercase;letter-spacing:.09em}
+.q-score-val{font-family:var(--fm);font-size:.95rem;font-weight:700;color:var(--accent)}
+
+.q-counter{font-family:var(--fm);font-size:.82rem;color:var(--dim)}
+.q-counter b{color:var(--text);font-weight:700}
+
+.prog-track{
+  height:3px;background:var(--s3);
+  border-radius:999px;margin-bottom:1.6rem;overflow:hidden
+}
+.prog-fill{
+  height:100%;background:var(--accent);border-radius:999px;
+  transition:width .45s cubic-bezier(.4,0,.2,1)
+}
+
+.q-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--rl);padding:1.6rem 1.75rem;
+  margin-bottom:.875rem
+}
+
+.subj-badge{
+  display:inline-block;padding:.2rem .7rem;border-radius:999px;
+  font-size:.68rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:.08em;margin-bottom:.9rem;border:1px solid transparent
+}
+
+.q-text{
+  font-size:1.08rem;font-weight:500;
+  line-height:1.72;letter-spacing:-.01em;color:var(--text)
+}
+
+.opts{display:flex;flex-direction:column;gap:.55rem;margin-bottom:.75rem}
+
+.opt{
+  display:flex;align-items:center;gap:.875rem;
+  padding:.875rem 1rem;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);cursor:pointer;
+  text-align:left;width:100%;color:var(--text);
+  font-family:var(--f);font-size:.93rem;line-height:1.5;
+  transition:background .15s,border-color .15s,transform .15s;
+  position:relative
+}
+
+.opt:hover:not(:disabled){
+  background:var(--s2);
+  border-color:rgba(56,189,248,.32);
+  transform:translateX(3px)
+}
+
+.opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.opt:disabled{cursor:default;transform:none!important}
+
+.opt-key{
+  flex-shrink:0;width:30px;height:30px;
+  background:var(--s2);border-radius:7px;
+  border:1px solid var(--s3);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--fm);font-size:.78rem;font-weight:700;color:var(--dim);
+  transition:background .15s,color .15s,border-color .15s
+}
+
+.opt-txt{flex:1}
+
+.opt-icon{
+  flex-shrink:0;width:22px;height:22px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;opacity:0;transition:opacity .2s
+}
+
+/* revealed states */
+.opt.correct{background:var(--cbg)!important;border-color:var(--correct)!important}
+.opt.correct .opt-key{background:var(--correct);color:var(--ground);border-color:var(--correct)}
+.opt.correct .opt-icon{opacity:1}
+
+.opt.wrong{background:var(--wbg)!important;border-color:var(--wrong)!important}
+.opt.wrong .opt-key{background:var(--wrong);color:#fff;border-color:var(--wrong)}
+.opt.wrong .opt-icon{opacity:1}
+
+.opt.dimmed{opacity:.35}
+
+.opt.shake{animation:shake .4s ease}
+
+/* ── FEEDBACK ROW ─────────────────────────────── */
+.fb-row{
+  display:flex;align-items:center;justify-content:space-between;
+  min-height:44px;padding:0 .2rem
+}
+
+.fb-msg{font-size:.88rem;font-weight:600;transition:color .15s}
+.fb-msg.correct{color:var(--correct)}
+.fb-msg.wrong{color:var(--wrong)}
+
+.btn-next{
+  display:inline-flex;align-items:center;gap:.4rem;
+  padding:.62rem 1.35rem;background:var(--accent);color:var(--ground);
+  border:none;border-radius:var(--r);font-size:.88rem;font-weight:700;
+  cursor:pointer;font-family:var(--f);
+  opacity:0;pointer-events:none;
+  transform:translateX(6px);
+  transition:opacity .22s ease,transform .22s ease
+}
+.btn-next.show{opacity:1;pointer-events:auto;transform:translateX(0)}
+.btn-next:hover{opacity:.82}
+.btn-next:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* ── RESULTS SCREEN ───────────────────────────── */
+#s2{animation:fadeUp .35s ease both}
+
+.res-head{text-align:center;margin-bottom:2.75rem}
+
+.res-ring{
+  width:140px;height:140px;
+  margin:0 auto 1.4rem;position:relative
+}
+.res-ring canvas{position:absolute;top:0;left:0}
+.res-ring-inner{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center
+}
+
+.res-num{
+  font-family:var(--fm);font-size:2.4rem;font-weight:800;
+  color:var(--text);line-height:1;letter-spacing:-.05em
+}
+.res-denom{font-size:.75rem;color:var(--dim);margin-top:.25rem}
+
+.res-title{
+  font-size:1.55rem;font-weight:800;
+  letter-spacing:-.03em;margin-bottom:.45rem
+}
+.res-sub{color:var(--dim);font-size:.9rem;line-height:1.5}
+
+.res-breakdown{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--rl);padding:1.3rem 1.6rem;
+  margin-bottom:1.5rem
+}
+
+.bk-title{
+  font-size:.68rem;color:var(--dim);
+  text-transform:uppercase;letter-spacing:.1em;
+  margin-bottom:1rem
+}
+
+.bk-row{
+  display:flex;align-items:center;gap:.875rem;
+  padding:.42rem 0;
+  border-bottom:1px solid var(--faint)
+}
+.bk-row:last-child{border-bottom:none}
+
+.bk-name{flex:1;font-size:.82rem;color:var(--dim)}
+
+.bk-bar{
+  width:88px;height:4px;flex-shrink:0;
+  background:var(--s3);border-radius:999px;overflow:hidden
+}
+.bk-fill{height:100%;border-radius:999px}
+
+.bk-score{
+  font-family:var(--fm);font-size:.78rem;
+  color:var(--text);min-width:38px;text-align:right
+}
+
+.btn-restart{
+  display:block;width:100%;padding:1rem;
+  background:var(--accent);color:var(--ground);
+  border:none;border-radius:var(--r);font-size:1rem;font-weight:700;
+  cursor:pointer;font-family:var(--f);letter-spacing:-.01em;
+  transition:opacity .18s
+}
+.btn-restart:hover{opacity:.84}
+.btn-restart:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+@media(max-width:480px){
+  body{padding:1.25rem 1rem}
+  .q-card{padding:1.25rem}
+  .q-text{font-size:1rem}
+  .s-stats{gap:1.5rem}
+  .stat-val{font-size:2rem}
+  .bk-bar{width:60px}
+  .q-score-lbl{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- START -->
+<div id="s0" class="screen">
+  <div class="s-logo">
+    <div class="s-mark">CS</div>
+    <div>
+      <div class="s-title">CS Quiz</div>
+      <div class="s-sub">Computer Science · Multiple Choice · Randomized</div>
+    </div>
+  </div>
+  <div class="s-stats">
+    <div class="stat">
+      <div class="stat-val">100</div>
+      <div class="stat-lbl">Questions</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">12</div>
+      <div class="stat-lbl">Subjects</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">4</div>
+      <div class="stat-lbl">Options each</div>
+    </div>
+  </div>
+  <div class="s-subjects" id="sPills"></div>
+  <button class="btn-start" onclick="startQuiz()">Start Quiz →</button>
+</div>
+
+<!-- QUIZ -->
+<div id="s1" class="screen hidden">
+  <div class="q-header">
+    <div class="q-score">
+      <span class="q-score-lbl">Score</span>
+      <span id="scoreVal" class="q-score-val">0</span>
+    </div>
+    <div class="q-counter"><b id="qNum">1</b> / <span id="qTotal">100</span></div>
+  </div>
+  <div class="prog-track">
+    <div id="progFill" class="prog-fill" style="width:0%"></div>
+  </div>
+  <div class="q-card">
+    <span id="subjBadge" class="subj-badge"></span>
+    <p id="qText" class="q-text"></p>
+  </div>
+  <div id="optsList" class="opts"></div>
+  <div class="fb-row">
+    <span id="fbMsg" class="fb-msg"> </span>
+    <button id="btnNext" class="btn-next" onclick="nextQ()">Next →</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="s2" class="screen hidden">
+  <div class="res-head">
+    <div class="res-ring">
+      <canvas id="ringCanvas" width="140" height="140"></canvas>
+      <div class="res-ring-inner">
+        <div id="resNum" class="res-num">0</div>
+        <div id="resDenom" class="res-denom">/ 100</div>
+      </div>
+    </div>
+    <h1 id="resTitle" class="res-title"></h1>
+    <p id="resSub" class="res-sub"></p>
+  </div>
+  <div class="res-breakdown">
+    <div class="bk-title">Subject Breakdown</div>
+    <div id="bkList"></div>
+  </div>
+  <button class="btn-restart" onclick="restartQuiz()">Retake Quiz</button>
+</div>
+
+<script>
+const SC = {
+  'Database Management System (DBMS)':      ['#38BDF8','rgba(56,189,248,.13)'],
+  'Computer Networks (CN)':                  ['#A78BFA','rgba(167,139,250,.13)'],
+  'Operating Systems (OS)':                  ['#34D399','rgba(52,211,153,.13)'],
+  'Software Engineering':                    ['#FB923C','rgba(251,146,60,.13)'],
+  'Computer Organization & Architecture':    ['#F472B6','rgba(244,114,182,.13)'],
+  'Design and Analysis of Algorithms (DAA)': ['#FBBF24','rgba(251,191,36,.13)'],
+  'Theory of Computation':                   ['#60A5FA','rgba(96,165,250,.13)'],
+  'Compiler Design':                         ['#4ADE80','rgba(74,222,128,.13)'],
+  'Artificial Intelligence (AI)':            ['#C084FC','rgba(192,132,252,.13)'],
+  'Machine Learning (ML)':                   ['#F9A8D4','rgba(249,168,212,.13)'],
+  'Cloud Computing':                         ['#7DD3FC','rgba(125,211,252,.13)'],
+  'Internet of Things (IoT)':                ['#86EFAC','rgba(134,239,172,.13)']
+};
+
+const SS = {
+  'Database Management System (DBMS)':      'DBMS',
+  'Computer Networks (CN)':                  'Networks',
+  'Operating Systems (OS)':                  'Operating Systems',
+  'Software Engineering':                    'Software Engineering',
+  'Computer Organization & Architecture':    'COA',
+  'Design and Analysis of Algorithms (DAA)': 'DAA',
+  'Theory of Computation':                   'Theory of Computation',
+  'Compiler Design':                         'Compiler Design',
+  'Artificial Intelligence (AI)':            'Artificial Intelligence',
+  'Machine Learning (ML)':                   'Machine Learning',
+  'Cloud Computing':                         'Cloud Computing',
+  'Internet of Things (IoT)':                'IoT'
+};
+
+const QUESTIONS = [
+  // DBMS
+  {s:'Database Management System (DBMS)',q:'Which of the following is NOT a type of database model?',o:['Hierarchical model','Relational model','Sequential model','Network model'],a:2},
+  {s:'Database Management System (DBMS)',q:'Which normal form eliminates transitive dependencies?',o:['1NF','2NF','3NF','BCNF'],a:2},
+  {s:'Database Management System (DBMS)',q:'ACID properties in a database stand for:',o:['Atomicity, Consistency, Isolation, Durability','Accuracy, Consistency, Integrity, Durability','Atomicity, Correctness, Isolation, Dependability','Accuracy, Completeness, Integrity, Dependability'],a:0},
+  {s:'Database Management System (DBMS)',q:'Which SQL command is used to remove a table from the database?',o:['DELETE','REMOVE','DROP','TRUNCATE'],a:2},
+  {s:'Database Management System (DBMS)',q:'A foreign key in a relational database is used to:',o:['Uniquely identify a record in its own table','Link two tables together','Speed up query processing','Prevent duplicate records'],a:1},
+  {s:'Database Management System (DBMS)',q:'Which of the following is a DDL command?',o:['SELECT','INSERT','CREATE','UPDATE'],a:2},
+  {s:'Database Management System (DBMS)',q:"What does the term 'tuple' refer to in a relational database?",o:['A column in a table','A row in a table','A key attribute','A data type'],a:1},
+  {s:'Database Management System (DBMS)',q:'Which join returns only matching rows from both tables?',o:['LEFT JOIN','RIGHT JOIN','INNER JOIN','FULL OUTER JOIN'],a:2},
+  {s:'Database Management System (DBMS)',q:'The concept of data independence in DBMS refers to:',o:['Ability to modify schema without affecting application programs','Storing data without any dependencies','Removing foreign key constraints','Backing up data independently'],a:0},
+  {s:'Database Management System (DBMS)',q:'Which of the following is used to enforce referential integrity?',o:['Primary Key','Unique Key','Foreign Key','Composite Key'],a:2},
+  // Networks
+  {s:'Computer Networks (CN)',q:'Which layer of the OSI model is responsible for routing?',o:['Data Link Layer','Network Layer','Transport Layer','Session Layer'],a:1},
+  {s:'Computer Networks (CN)',q:'What does DNS stand for?',o:['Dynamic Network System','Domain Name System','Data Network Service','Digital Name Server'],a:1},
+  {s:'Computer Networks (CN)',q:'Which protocol is used to send email?',o:['FTP','HTTP','SMTP','SNMP'],a:2},
+  {s:'Computer Networks (CN)',q:'The maximum data rate of a noiseless channel is given by:',o:["Shannon's theorem","Nyquist theorem","Fourier theorem","Moore's law"],a:1},
+  {s:'Computer Networks (CN)',q:'Which topology has a central hub connecting all nodes?',o:['Bus topology','Ring topology','Mesh topology','Star topology'],a:3},
+  {s:'Computer Networks (CN)',q:'IPv4 addresses are how many bits long?',o:['16 bits','32 bits','64 bits','128 bits'],a:1},
+  {s:'Computer Networks (CN)',q:'Which protocol provides reliable, connection-oriented communication?',o:['UDP','ICMP','TCP','ARP'],a:2},
+  {s:'Computer Networks (CN)',q:'What is the purpose of the ARP protocol?',o:['Translate domain names to IP addresses','Map IP addresses to MAC addresses','Assign IP addresses dynamically','Encrypt network traffic'],a:1},
+  {s:'Computer Networks (CN)',q:'Which device operates at the Network layer of the OSI model?',o:['Hub','Switch','Router','Repeater'],a:2},
+  {s:'Computer Networks (CN)',q:'CSMA/CD is used in which type of network?',o:['Token Ring','Ethernet','Wi-Fi','ATM'],a:1},
+  // OS
+  {s:'Operating Systems (OS)',q:'Which scheduling algorithm gives the shortest average waiting time?',o:['FCFS','Round Robin','SJF','Priority Scheduling'],a:2},
+  {s:'Operating Systems (OS)',q:'A deadlock occurs when:',o:['A process is waiting for CPU',"Two or more processes wait indefinitely for each other's resources",'Memory is full','CPU utilization is 100%'],a:1},
+  {s:'Operating Systems (OS)',q:"Which page replacement algorithm suffers from Belady's anomaly?",o:['LRU','Optimal','FIFO','Clock'],a:2},
+  {s:'Operating Systems (OS)',q:'What is a semaphore used for in OS?',o:['Memory allocation','Process synchronization','File management','CPU scheduling'],a:1},
+  {s:'Operating Systems (OS)',q:'Virtual memory allows:',o:['Running programs larger than physical memory','Faster CPU execution','Reducing page faults','Direct hardware access'],a:0},
+  {s:'Operating Systems (OS)',q:'Which of the following is NOT a condition for deadlock?',o:['Mutual Exclusion','Hold and Wait','Preemption','Circular Wait'],a:2},
+  {s:'Operating Systems (OS)',q:'Thrashing in an OS refers to:',o:['High CPU utilization','Excessive paging activity leading to low CPU utilization','Deadlock between processes','Memory overflow'],a:1},
+  {s:'Operating Systems (OS)',q:'Which system call is used to create a new process in Unix?',o:['exec()','fork()','spawn()','create()'],a:1},
+  {s:'Operating Systems (OS)',q:'Demand paging loads pages into memory:',o:['At program startup','Only when they are needed','Based on priority','In a sequential order'],a:1},
+  {s:'Operating Systems (OS)',q:'Which of the following is an example of a non-preemptive scheduling algorithm?',o:['Round Robin','Shortest Job First (non-preemptive)','SRTF','Multilevel Queue'],a:1},
+  // Software Engineering
+  {s:'Software Engineering',q:'Which SDLC model is best suited for projects with well-defined requirements?',o:['Agile model','Spiral model','Waterfall model','Prototype model'],a:2},
+  {s:'Software Engineering',q:'Cohesion in software engineering refers to:',o:['Degree of interaction between modules','Degree to which elements of a module belong together','Number of bugs in a module','Lines of code in a module'],a:1},
+  {s:'Software Engineering',q:'Which testing is done without knowledge of internal code structure?',o:['White box testing','Unit testing','Black box testing','Regression testing'],a:2},
+  {s:'Software Engineering',q:'Function Point Analysis is used to measure:',o:['Developer productivity','Software size and complexity','Code quality','Test coverage'],a:1},
+  {s:'Software Engineering',q:"In Agile methodology, a 'Sprint' typically lasts:",o:['1 day','1–4 weeks','6 months','1 year'],a:1},
+  {s:'Software Engineering',q:'Which diagram is used to show the flow of data through a system?',o:['Class Diagram','Sequence Diagram','Data Flow Diagram (DFD)','Use Case Diagram'],a:2},
+  {s:'Software Engineering',q:"McCabe's Cyclomatic Complexity measures:",o:['Number of lines of code','Complexity based on the number of independent paths','Memory usage of a program','Number of functions in a module'],a:1},
+  {s:'Software Engineering',q:'Which of the following is an Agile framework?',o:['RUP','Waterfall','Scrum','V-Model'],a:2},
+  {s:'Software Engineering',q:'COCOMO model is used for:',o:['Software testing','Cost estimation','Design patterns','Code review'],a:1},
+  {s:'Software Engineering',q:'Regression testing is performed to ensure:',o:['New features work correctly','Old functionality is not broken by new changes','Performance is improved','Security vulnerabilities are removed'],a:1},
+  // COA
+  {s:'Computer Organization & Architecture',q:'Which addressing mode uses the operand value directly in the instruction?',o:['Direct addressing','Indirect addressing','Immediate addressing','Register addressing'],a:2},
+  {s:'Computer Organization & Architecture',q:'RISC architecture is characterized by:',o:['Large instruction set','Complex addressing modes','Simple, fixed-length instructions','Microcode-based execution'],a:2},
+  {s:'Computer Organization & Architecture',q:'Cache memory is placed between:',o:['CPU and RAM','RAM and Hard Disk','CPU and ROM','Hard Disk and RAM'],a:0},
+  {s:'Computer Organization & Architecture',q:'Pipelining improves CPU performance by:',o:['Increasing clock speed','Overlapping execution of multiple instructions','Adding more cores','Increasing cache size'],a:1},
+  {s:'Computer Organization & Architecture',q:'Which flip-flop is used in shift registers?',o:['SR flip-flop','JK flip-flop','D flip-flop','T flip-flop'],a:2},
+  {s:'Computer Organization & Architecture',q:'DMA stands for:',o:['Direct Memory Access','Dynamic Memory Allocation','Dual Mode Architecture','Data Management Algorithm'],a:0},
+  {s:'Computer Organization & Architecture',q:"The two's complement of -5 in 8-bit representation is:",o:['11111010','11111011','10000101','00000101'],a:1},
+  {s:'Computer Organization & Architecture',q:'Which bus carries memory addresses from the CPU?',o:['Data bus','Control bus','Address bus','System bus'],a:2},
+  {s:'Computer Organization & Architecture',q:"Flynn's taxonomy classifies computer architectures based on:",o:['Number of processors','Instruction and data streams','Memory hierarchy levels','Clock speed'],a:1},
+  {s:'Computer Organization & Architecture',q:'Which memory is volatile?',o:['ROM','Flash memory','RAM','EPROM'],a:2},
+  // DAA
+  {s:'Design and Analysis of Algorithms (DAA)',q:'What is the time complexity of Binary Search?',o:['O(n)','O(n log n)','O(log n)','O(1)'],a:2},
+  {s:'Design and Analysis of Algorithms (DAA)',q:'Which algorithm design paradigm is used in Merge Sort?',o:['Greedy','Dynamic Programming','Divide and Conquer','Backtracking'],a:2},
+  {s:'Design and Analysis of Algorithms (DAA)',q:"Dijkstra's algorithm is used to find:",o:['Minimum spanning tree','Shortest path in a weighted graph','Topological order of a DAG','Maximum flow in a network'],a:1},
+  {s:'Design and Analysis of Algorithms (DAA)',q:'The knapsack problem solved using dynamic programming is the:',o:['Fractional knapsack','0/1 knapsack','Both A and B','Neither A nor B'],a:1},
+  {s:'Design and Analysis of Algorithms (DAA)',q:'Which of the following is an NP-complete problem?',o:['Binary Search','Merge Sort','Travelling Salesman Problem',"Dijkstra's algorithm"],a:2},
+  {s:'Design and Analysis of Algorithms (DAA)',q:'The amortized time complexity of Push/Pop in a dynamic array is:',o:['O(n)','O(log n)','O(1)','O(n²)'],a:2},
+  {s:'Design and Analysis of Algorithms (DAA)',q:'Which traversal visits nodes level by level?',o:['Inorder','Preorder','Postorder','Breadth-First Search'],a:3},
+  {s:'Design and Analysis of Algorithms (DAA)',q:'The master theorem is used to analyze recurrences of the form:',o:['T(n) = T(n-1) + c','T(n) = aT(n/b) + f(n)','T(n) = T(n/2) + T(n/3)','T(n) = n × T(n-1)'],a:1},
+  {s:'Design and Analysis of Algorithms (DAA)',q:"Prim's algorithm is used for:",o:['Shortest path','Minimum Spanning Tree','Network flow','Graph coloring'],a:1},
+  {s:'Design and Analysis of Algorithms (DAA)',q:'Which sorting algorithm has the best worst-case time complexity?',o:['Quick Sort','Bubble Sort','Merge Sort','Insertion Sort'],a:2},
+  // Theory of Computation
+  {s:'Theory of Computation',q:'A language accepted by a Finite Automaton is called:',o:['Context-sensitive language','Regular language','Context-free language','Recursively enumerable language'],a:1},
+  {s:'Theory of Computation',q:'Which of the following is NOT a regular language?',o:["Set of all strings over {a,b}","Set of strings with equal number of a's and b's","Set of all strings ending with 'ab'",'Set of all strings with even length'],a:1},
+  {s:'Theory of Computation',q:'The pumping lemma is used to:',o:['Prove a language is regular','Prove a language is NOT regular','Convert NFA to DFA','Build a Turing machine'],a:1},
+  {s:'Theory of Computation',q:'A Pushdown Automaton is used to recognize:',o:['Regular languages','Context-free languages','Context-sensitive languages','Recursively enumerable languages'],a:1},
+  {s:'Theory of Computation',q:'Which of the following problems is undecidable?',o:['Checking if a DFA accepts a string','Checking if two DFAs are equivalent','Halting problem for Turing machines','Checking if a regular language is empty'],a:2},
+  {s:'Theory of Computation',q:'An NFA can be converted to an equivalent:',o:['Pushdown Automaton','Turing Machine','DFA','Context-free grammar'],a:2},
+  {s:'Theory of Computation',q:'Which grammar generates context-free languages?',o:['Type 0','Type 1','Type 2','Type 3'],a:2},
+  {s:'Theory of Computation',q:'Turing machines are equivalent to:',o:['Finite automata','Pushdown automata','All computational models','Linear bounded automata'],a:2},
+  {s:'Theory of Computation',q:'Which of the following is a property of regular languages?',o:['Closed under complementation','Not closed under union','Not closed under intersection','Only closed under concatenation'],a:0},
+  {s:'Theory of Computation',q:'CYK algorithm is used for:',o:['Minimizing DFA','Parsing context-free grammars','Converting NFA to DFA','Proving undecidability'],a:1},
+  // Compiler Design
+  {s:'Compiler Design',q:'Which phase of a compiler converts source code into tokens?',o:['Syntax Analysis','Semantic Analysis','Lexical Analysis','Code Generation'],a:2},
+  {s:'Compiler Design',q:'A symbol table in a compiler is used to:',o:['Store intermediate code','Store information about identifiers','Optimize loops','Generate machine code'],a:1},
+  {s:'Compiler Design',q:'Parse trees are created during which phase?',o:['Lexical Analysis','Syntax Analysis','Semantic Analysis','Code Optimization'],a:1},
+  {s:'Compiler Design',q:'What does LL(1) parser stand for?',o:['Left-to-right, Rightmost derivation, 1 lookahead','Left-to-right, Leftmost derivation, 1 lookahead','Linear, Left parse, 1 step','Leftmost, Linear, 1 token'],a:1},
+  {s:'Compiler Design',q:'Which of the following is an example of a semantic error?',o:['Missing semicolon','Using an undeclared variable','Unmatched parentheses','Invalid token'],a:1},
+  {s:'Compiler Design',q:'Three-address code is used in:',o:['Lexical analysis','Syntax analysis','Intermediate code generation','Register allocation'],a:2},
+  {s:'Compiler Design',q:'Yacc is a tool used for:',o:['Lexical analysis','Parser generation','Code optimization','Register allocation'],a:1},
+  {s:'Compiler Design',q:'Which optimization removes code that is never executed?',o:['Loop unrolling','Dead code elimination','Constant folding','Inlining'],a:1},
+  {s:'Compiler Design',q:'Shift-Reduce parsing is used in:',o:['LL parsers','LR parsers','Recursive descent parsers','Top-down parsers'],a:1},
+  {s:'Compiler Design',q:'Which of the following is NOT a phase of compilation?',o:['Lexical Analysis','Syntax Analysis','Memory Formatting','Code Generation'],a:2},
+  // AI
+  {s:'Artificial Intelligence (AI)',q:'Which search algorithm uses heuristics to guide the search?',o:['BFS','DFS','A* Search','Uniform Cost Search'],a:2},
+  {s:'Artificial Intelligence (AI)',q:'The Turing Test evaluates:',o:["Machine's speed","Machine's ability to exhibit intelligent behavior","Machine's memory capacity","Machine's energy efficiency"],a:1},
+  {s:'Artificial Intelligence (AI)',q:'Which of the following is a knowledge representation technique?',o:['Decision Tree','Semantic Network','K-Means Clustering','Gradient Descent'],a:1},
+  {s:'Artificial Intelligence (AI)',q:'In game playing, Minimax algorithm is used to:',o:["Maximize the opponent's score",'Find the optimal move for a player assuming the opponent plays optimally','Randomly select game moves','Learn from past games'],a:1},
+  {s:'Artificial Intelligence (AI)',q:'Which of the following is a type of AI agent?',o:['Reactive agent','Static agent','Hardware agent','Memory agent'],a:0},
+  {s:'Artificial Intelligence (AI)',q:'Prolog is a programming language based on:',o:['Object-oriented logic','Functional programming','Logic programming','Procedural programming'],a:2},
+  {s:'Artificial Intelligence (AI)',q:'Alpha-Beta pruning is an optimization for:',o:['A* Search','Minimax algorithm','Genetic algorithms','Bayesian inference'],a:1},
+  {s:'Artificial Intelligence (AI)',q:'Which of the following is used for reasoning under uncertainty in AI?',o:['Truth table','Bayesian network','Decision tree','Logic gates'],a:1},
+  // ML
+  {s:'Machine Learning (ML)',q:'Which of the following is a supervised learning algorithm?',o:['K-Means Clustering','PCA','Linear Regression','Apriori'],a:2},
+  {s:'Machine Learning (ML)',q:'Overfitting in a machine learning model means:',o:['Model performs well on test data but poorly on training data','Model performs well on training data but poorly on unseen data','Model is too simple to capture the patterns','Model has too few parameters'],a:1},
+  {s:'Machine Learning (ML)',q:'The activation function used in the output layer for binary classification is:',o:['ReLU','Tanh','Sigmoid','Softmax'],a:2},
+  {s:'Machine Learning (ML)',q:'Which algorithm is used for dimensionality reduction?',o:['SVM','PCA','Random Forest','Naive Bayes'],a:1},
+  {s:'Machine Learning (ML)',q:'In k-fold cross-validation with k=5, what percentage of data is used for testing in each fold?',o:['5%','10%','20%','25%'],a:2},
+  {s:'Machine Learning (ML)',q:'The gradient descent algorithm minimizes:',o:['Accuracy','Loss function','Number of features','Precision'],a:1},
+  // Cloud
+  {s:'Cloud Computing',q:'Which cloud service model provides virtualized computing infrastructure?',o:['SaaS','PaaS','IaaS','DaaS'],a:2},
+  {s:'Cloud Computing',q:'Which of the following is an example of a public cloud provider?',o:['On-premise data center','Amazon Web Services (AWS)','Private server room','Local area network'],a:1},
+  {s:'Cloud Computing',q:'Elasticity in cloud computing refers to:',o:['Permanent resource allocation','Ability to scale resources up or down dynamically','Data encryption strength','Network bandwidth'],a:1},
+  // IoT
+  {s:'Internet of Things (IoT)',q:'Which protocol is commonly used for lightweight messaging in IoT?',o:['HTTP','FTP','MQTT','SMTP'],a:2},
+  {s:'Internet of Things (IoT)',q:'Edge computing in IoT means:',o:['Processing data at the cloud data center','Processing data close to the source/device','Sending all data to a central server','Using blockchain for IoT security'],a:1},
+  {s:'Internet of Things (IoT)',q:'Which of the following is a key challenge in IoT?',o:['Availability of sensors','Security and privacy of data','Speed of microcontrollers','Color of device displays'],a:1},
+];
+
+const KEYS = ['A','B','C','D'];
+
+let qs, idx, score, stats, answered;
+
+function $(id){ return document.getElementById(id); }
+
+function shuffle(a){
+  const r=[...a];
+  for(let i=r.length-1;i>0;i--){
+    const j=Math.random()*(i+1)|0;
+    [r[i],r[j]]=[r[j],r[i]];
+  }
+  return r;
+}
+
+function show(id){
+  ['s0','s1','s2'].forEach(sid=>{
+    $( sid).classList.toggle('hidden', sid!==id);
+  });
+}
+
+// Build start screen subject pills
+(function(){
+  const seen=new Set(), el=$('sPills');
+  QUESTIONS.forEach(q=>{
+    if(seen.has(q.s))return;
+    seen.add(q.s);
+    const p=document.createElement('div');
+    p.className='subj-pill';
+    p.textContent=SS[q.s]||q.s;
+    const [c,bg]=SC[q.s]||['#38BDF8','rgba(56,189,248,.13)'];
+    p.style.cssText=`color:${c};background:${bg};border-color:${c}33`;
+    el.appendChild(p);
+  });
+})();
+
+function startQuiz(){
+  qs = shuffle(QUESTIONS).map(q=>{
+    const opts = shuffle(q.o.map((text,i)=>({text, correct: i===q.a})));
+    return {...q, opts};
+  });
+  idx=0; score=0; answered=false;
+  stats={};
+  qs.forEach(q=>{ if(!stats[q.s]) stats[q.s]={c:0,t:0}; });
+  $('qTotal').textContent=qs.length;
+  show('s1');
+  renderQ();
+}
+
+function renderQ(){
+  answered=false;
+  const q=qs[idx];
+  const total=qs.length;
+
+  $('scoreVal').textContent=score;
+  $('qNum').textContent=idx+1;
+  $('progFill').style.width=((idx/total)*100).toFixed(1)+'%';
+
+  // Badge
+  const badge=$('subjBadge');
+  badge.textContent=SS[q.s]||q.s;
+  const [c,bg]=SC[q.s]||['#38BDF8','rgba(56,189,248,.13)'];
+  badge.style.cssText=`color:${c};background:${bg};border-color:${c}55`;
+
+  $('qText').textContent=q.q;
+
+  // Options
+  const list=$('optsList');
+  list.innerHTML='';
+  q.opts.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='opt';
+
+    const key=document.createElement('span');
+    key.className='opt-key';
+    key.textContent=KEYS[i];
+
+    const txt=document.createElement('span');
+    txt.className='opt-txt';
+    txt.textContent=opt.text;
+
+    const icon=document.createElement('span');
+    icon.className='opt-icon';
+
+    btn.append(key,txt,icon);
+    btn.addEventListener('click',()=>selectOpt(i));
+    list.appendChild(btn);
+  });
+
+  // Reset feedback
+  const fb=$('fbMsg');
+  fb.textContent=' ';
+  fb.className='fb-msg';
+  const next=$('btnNext');
+  next.className='btn-next';
+  next.textContent='Next →';
+}
+
+function selectOpt(i){
+  if(answered)return;
+  answered=true;
+
+  const q=qs[idx];
+  const isCorrect=q.opts[i].correct;
+  const btns=document.querySelectorAll('.opt');
+
+  stats[q.s].t++;
+  if(isCorrect){ score++; stats[q.s].c++; }
+
+  btns.forEach((btn,bi)=>{
+    btn.disabled=true;
+    if(q.opts[bi].correct){
+      btn.classList.add('correct');
+      btn.querySelector('.opt-icon').textContent='✓';
+    } else if(bi===i){
+      btn.classList.add('wrong','shake');
+      btn.querySelector('.opt-icon').textContent='✕';
+      btn.addEventListener('animationend',()=>btn.classList.remove('shake'),{once:true});
+    } else {
+      btn.classList.add('dimmed');
+    }
+  });
+
+  const fb=$('fbMsg');
+  fb.textContent=isCorrect?'Correct!':'Incorrect';
+  fb.className='fb-msg '+(isCorrect?'correct':'wrong');
+
+  $('scoreVal').textContent=score;
+
+  const next=$('btnNext');
+  if(idx===qs.length-1) next.textContent='Finish →';
+  next.classList.add('show');
+}
+
+function nextQ(){
+  idx++;
+  if(idx>=qs.length){ showResults(); return; }
+  // Retrigger card animation
+  const card=document.querySelector('.q-card');
+  card.style.animation='none';
+  void card.offsetWidth;
+  card.style.animation='fadeUp .22s ease both';
+  renderQ();
+}
+
+function showResults(){
+  show('s2');
+
+  const total=qs.length;
+  const pct=Math.round(score/total*100);
+
+  $('resNum').textContent=score;
+  $('resDenom').textContent='/ '+total;
+
+  const titles=['Keep studying','Keep practicing','Good effort','Great work!','Outstanding!'];
+  const subs=[
+    `You scored ${pct}% — revisit the fundamentals across each subject.`,
+    `You scored ${pct}% — review the topics you missed and try again.`,
+    `You scored ${pct}% — solid base. Focus on the subjects that tripped you.`,
+    `You scored ${pct}% — strong across most topics.`,
+    `You scored ${pct}% — excellent mastery of CS fundamentals.`
+  ];
+  const tier=pct>=90?4:pct>=75?3:pct>=60?2:pct>=40?1:0;
+  $('resTitle').textContent=titles[tier];
+  $('resSub').textContent=subs[tier];
+
+  // Ring
+  const canvas=$('ringCanvas');
+  const ctx=canvas.getContext('2d');
+  const cx=70,cy=70,rad=56,lw=11;
+  ctx.clearRect(0,0,140,140);
+  ctx.beginPath(); ctx.arc(cx,cy,rad,0,Math.PI*2);
+  ctx.strokeStyle='#21364F'; ctx.lineWidth=lw; ctx.stroke();
+  const end=-Math.PI/2+Math.PI*2*(score/total);
+  ctx.beginPath(); ctx.arc(cx,cy,rad,-Math.PI/2,end);
+  ctx.strokeStyle=pct>=60?'#38BDF8':'#F87171';
+  ctx.lineWidth=lw; ctx.lineCap='round'; ctx.stroke();
+
+  // Breakdown
+  const bkList=$('bkList');
+  bkList.innerHTML='';
+  const seenS=new Set(), subjOrder=[];
+  qs.forEach(q=>{ if(!seenS.has(q.s)){ seenS.add(q.s); subjOrder.push(q.s); } });
+
+  subjOrder.forEach(s=>{
+    const {c,t}=stats[s];
+    if(!t)return;
+    const p2=Math.round(c/t*100);
+    const [clr]=SC[s]||['#38BDF8'];
+    const row=document.createElement('div');
+    row.className='bk-row';
+    row.innerHTML=
+      `<div class="bk-name">${SS[s]||s}</div>`+
+      `<div class="bk-bar"><div class="bk-fill" style="width:${p2}%;background:${clr}"></div></div>`+
+      `<div class="bk-score">${c}/${t}</div>`;
+    bkList.appendChild(row);
+  });
+}
+
+function restartQuiz(){ show('s0'); }
+</script>
+</body>
+</html>
